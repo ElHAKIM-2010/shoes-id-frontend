@@ -26,8 +26,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _addressController = TextEditingController();
   final _notesController = TextEditingController();
 
-  // Satu kunci dipakai ulang kalau request gagal, supaya retry tidak
-  // membuat pesanan ganda di server.
   final String _idempotencyKey = _createIdempotencyKey();
 
   OrderType _orderType = OrderType.pickup;
@@ -99,15 +97,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
+          backgroundColor: AppColors.paper,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           icon: const Icon(
             Icons.check_circle_outline_rounded,
             color: AppColors.success,
-            size: 42,
+            size: 46,
           ),
-          title: const Text('Pesanan masuk!'),
+          title: const Text(
+            'Pesanan masuk!',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           content: Text(
-            'Order #${order.id} udah masuk. '
-            'Lanjut bayar dan tunggu diproses ya.',
+            'Order #${order.id} udah masuk. Lanjut bayar dan tunggu diproses ya.',
+            style: const TextStyle(
+              color: AppColors.slate,
+              fontSize: 14,
+            ),
           ),
           actions: [
             FilledButton(
@@ -139,7 +150,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = context.watch<CartProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Checkout')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'Checkout',
+          style: TextStyle(fontWeight: FontWeight.w900),
+        ),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -156,40 +176,70 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     for (final line in cart.lines)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.only(bottom: 12),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '${line.quantity}x',
-                              style: const TextStyle(
-                                color: AppColors.sepatu,
-                                fontWeight: FontWeight.w800,
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.asset(
+                                'assets/images/shoes.jpg',
+                                width: 48,
+                                height: 48,
+                                fit: BoxFit.cover,
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
-                                '${line.shoe.name} (ukuran ${line.size})',
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${line.shoe.name} (ukuran ${line.size})',
+                                    style: const TextStyle(
+                                      color: AppColors.ink,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${line.quantity}x ${formatRupiah(line.shoe.price)}',
+                                    style: const TextStyle(
+                                      color: AppColors.slate,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(formatRupiah(line.subtotal)),
+                            Text(
+                              formatRupiah(line.subtotal),
+                              style: const TextStyle(
+                                color: AppColors.ink,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    const Divider(),
+                    const Divider(height: 24),
                     Row(
                       children: [
                         const Expanded(
                           child: Text(
                             'Total',
-                            style: TextStyle(fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
                         Text(
                           formatRupiah(cart.subtotal),
                           style: const TextStyle(
-                            color: AppColors.sepatu,
+                            color: AppColors.primary,
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
                           ),
@@ -206,7 +256,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Wrap(
-                      spacing: 8,
+                      spacing: 10,
                       children: [
                         for (final type in OrderType.values)
                           ChoiceChip(
@@ -214,11 +264,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               switch (type) {
                                 OrderType.pickup => Icons.storefront_outlined,
                                 OrderType.delivery =>
-                                  Icons.local_shipping_outlined,
+                                    Icons.local_shipping_outlined,
                               },
                               size: 18,
+                              color: _orderType == type
+                                  ? AppColors.paper
+                                  : AppColors.ink,
                             ),
-                            label: Text(type.label),
+                            label: Text(
+                              type.label,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: _orderType == type
+                                    ? AppColors.paper
+                                    : AppColors.ink,
+                              ),
+                            ),
                             selected: _orderType == type,
                             onSelected: _isSubmitting
                                 ? null
@@ -227,15 +288,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ],
                     ),
                     if (_orderType == OrderType.delivery) ...[
-                      const SizedBox(height: 16),
-                      TextFormField(
+                      const SizedBox(height: 18),
+                      _InputField(
                         controller: _recipientNameController,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Nama penerima',
-                          hintText: 'Nama orang yang menerima pesanan',
-                          prefixIcon: Icon(Icons.person_outline_rounded),
-                        ),
+                        label: 'Nama penerima',
+                        hint: 'Nama orang yang menerima pesanan',
+                        icon: Icons.person_outline_rounded,
                         validator: (value) {
                           final text = value?.trim() ?? '';
                           if (text.isEmpty) {
@@ -248,14 +306,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         },
                       ),
                       const SizedBox(height: 12),
-                      TextFormField(
+                      _InputField(
                         controller: _recipientPhoneController,
+                        label: 'Nomor HP/WA penerima',
+                        hint: 'Contoh: 081234567890',
+                        icon: Icons.phone_outlined,
                         keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(
-                          labelText: 'Nomor HP/WA penerima',
-                          hintText: 'Contoh: 081234567890',
-                          prefixIcon: Icon(Icons.phone_outlined),
-                        ),
                         validator: (value) {
                           final text = value?.trim() ?? '';
                           if (text.isEmpty) {
@@ -271,18 +327,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         },
                       ),
                       const SizedBox(height: 12),
-                      TextFormField(
+                      _InputField(
                         controller: _addressController,
+                        label: 'Alamat pengiriman',
+                        hint:
+                            'Nama jalan, nomor rumah, RT/RW, kelurahan, kota',
+                        icon: Icons.home_outlined,
                         maxLines: 3,
-                        maxLength: 500,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: 'Alamat pengiriman',
-                          hintText:
-                              'Nama jalan, nomor rumah, RT/RW, kelurahan, kota',
-                          alignLabelWithHint: true,
-                          prefixIcon: Icon(Icons.home_outlined),
-                        ),
                         validator: (value) {
                           final text = value?.trim() ?? '';
                           if (text.isEmpty) {
@@ -302,13 +353,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               _SectionCard(
                 title: '02 · Pembayaran',
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 10,
+                  runSpacing: 10,
                   children: [
                     for (final method in PaymentMethod.values)
                       ChoiceChip(
                         avatar: Icon(_paymentIcon(method), size: 18),
-                        label: Text(method.label),
+                        label: Text(
+                          method.label,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: _paymentMethod == method
+                                ? AppColors.paper
+                                : AppColors.ink,
+                          ),
+                        ),
                         selected: _paymentMethod == method,
                         onSelected: _isSubmitting
                             ? null
@@ -320,19 +379,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const SizedBox(height: 14),
               _SectionCard(
                 title: '03 · Catatan',
-                child: TextFormField(
+                child: _InputField(
                   controller: _notesController,
+                  label: 'Catatan tambahan',
+                  hint: 'Contoh: kurang manis atau tanpa es',
+                  icon: Icons.notes_rounded,
                   maxLines: 3,
-                  maxLength: 1000,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Contoh: kurang manis atau tanpa es',
-                    alignLabelWithHint: true,
-                  ),
                 ),
               ),
-              const SizedBox(height: 14),
-              const SizedBox(height: 22),
+              const SizedBox(height: 24),
               PrimaryButton(
                 label: 'Pesan sekarang',
                 icon: Icons.check_rounded,
@@ -365,25 +420,57 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.line),
-      ),
+      decoration: cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             title,
             style: const TextStyle(
-              color: AppColors.darkBrown,
-              fontSize: 16,
+              color: AppColors.ink,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
+              letterSpacing: 0.4,
             ),
           ),
           const SizedBox(height: 14),
           child,
         ],
+      ),
+    );
+  }
+}
+
+class _InputField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final String hint;
+  final IconData icon;
+  final int? maxLines;
+  final TextInputType? keyboardType;
+  final String? Function(String?)? validator;
+
+  const _InputField({
+    required this.controller,
+    required this.label,
+    required this.hint,
+    required this.icon,
+    this.maxLines,
+    this.keyboardType,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      maxLines: maxLines ?? 1,
+      keyboardType: keyboardType,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: Icon(icon, color: AppColors.primary),
       ),
     );
   }
@@ -400,12 +487,29 @@ class _ErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.danger.withValues(alpha: 0.2)),
       ),
-      child: Text(
-        message,
-        style: const TextStyle(color: AppColors.danger, fontSize: 13),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            color: AppColors.danger,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.danger,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -102,13 +102,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ringkasan')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text('Ringkasan', style: TextStyle(fontWeight: FontWeight.w900)),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.sepatu,
+          color: AppColors.primary,
           onRefresh: _loadDashboard,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : _errorMessage != null
               ? MessageState(
                   icon: Icons.wifi_off_rounded,
@@ -122,10 +128,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(22),
+                      padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: AppColors.darkBrown,
+                        gradient: AppColors.gradient,
                         borderRadius: BorderRadius.circular(24),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x40FF6B00),
+                            blurRadius: 20,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,19 +146,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           Text(
                             'Halo, ${auth.user?.firstName ?? 'Admin'}.',
                             style: TextStyle(
-                              color: AppColors.cream.withValues(alpha: 0.72),
+                              color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 13,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(height: 7),
+                          const SizedBox(height: 8),
                           const Text(
-                            'Selamat menyeduh\nhari ini.',
+                            'Selamat menyeduh hari ini.',
                             style: TextStyle(
-                              color: AppColors.paper,
-                              fontSize: 27,
-                              height: 1.12,
+                              color: Colors.white,
+                              fontSize: 26,
+                              height: 1.1,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -0.7,
+                              letterSpacing: -0.6,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -155,7 +169,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               'id_ID',
                             ).format(DateTime.now()),
                             style: TextStyle(
-                              color: AppColors.cream.withValues(alpha: 0.65),
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 12,
                             ),
                           ),
@@ -214,29 +228,34 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           child: Text(
                             'Pesanan berjalan',
                             style: TextStyle(
-                              color: AppColors.darkBrown,
-                              fontSize: 19,
+                              color: AppColors.ink,
+                              fontSize: 17,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
                         TextButton(
                           onPressed: widget.onOpenOrders,
-                          child: const Text('Lihat semua'),
+                          child: const Text(
+                            'Lihat semua',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                     if (activeOrders.isEmpty)
                       Container(
                         padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: AppColors.paper,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.line),
-                        ),
-                        child: const Text(
-                          'Belum ada pesanan aktif. Pesanan baru akan muncul di sini.',
-                          style: TextStyle(color: AppColors.muted),
+                        decoration: cardDecoration(),
+                        child: const Center(
+                          child: Text(
+                            'Belum ada pesanan aktif. Pesanan baru akan muncul di sini.',
+                            style: TextStyle(color: AppColors.slate),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       )
                     else
@@ -278,38 +297,48 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.paper,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
+    return Container(
+      decoration: cardDecoration(),
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.fog),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: AppColors.caramel, size: 22),
-              const SizedBox(height: 13),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: AppColors.primaryDark, size: 22),
+              ),
+              const SizedBox(height: 14),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   value,
                   style: const TextStyle(
-                    color: AppColors.darkBrown,
+                    color: AppColors.ink,
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Text(
                 label,
-                style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                style: const TextStyle(
+                  color: AppColors.slate,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -327,17 +356,16 @@ class _DashboardOrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.paper,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
+    return Container(
+      decoration: cardDecoration(),
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(15),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.fog),
           ),
           child: Row(
             children: [
@@ -348,7 +376,7 @@ class _DashboardOrderTile extends StatelessWidget {
                     Text(
                       'Pesanan #${order.id}',
                       style: const TextStyle(
-                        color: AppColors.darkBrown,
+                        color: AppColors.ink,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -356,7 +384,7 @@ class _DashboardOrderTile extends StatelessWidget {
                     Text(
                       '${order.orderType.label}, ${formatRupiah(order.totalPrice)}',
                       style: const TextStyle(
-                        color: AppColors.muted,
+                        color: AppColors.slate,
                         fontSize: 12,
                       ),
                     ),

@@ -95,13 +95,19 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('List Pesanan')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text('List Pesanan', style: TextStyle(fontWeight: FontWeight.w900)),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.sepatu,
+          color: AppColors.primary,
           onRefresh: _loadOrders,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : _errorMessage != null
               ? MessageState(
                   icon: Icons.wifi_off_rounded,
@@ -125,7 +131,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                           ),
                           for (final status in OrderStatus.values)
                             Padding(
-                              padding: const EdgeInsets.only(left: 8),
+                              padding: const EdgeInsets.only(left: 10),
                               child: FilterChip(
                                 label: Text(status.label),
                                 selected: _filter == status,
@@ -151,7 +157,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                     else
                       for (final order in _orders)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(bottom: 14),
                           child: _AdminOrderTile(
                             order: order,
                             onTap: () {
@@ -203,17 +209,16 @@ class _AdminOrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.paper,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
+    return Container(
+      decoration: cardDecoration(),
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(17),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.fog),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,7 +229,7 @@ class _AdminOrderTile extends StatelessWidget {
                     child: Text(
                       'Pesanan #${order.id}',
                       style: const TextStyle(
-                        color: AppColors.darkBrown,
+                        color: AppColors.ink,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -233,8 +238,9 @@ class _AdminOrderTile extends StatelessWidget {
                   Text(
                     formatRupiah(order.totalPrice),
                     style: const TextStyle(
-                      color: AppColors.sepatu,
+                      color: AppColors.primaryDark,
                       fontWeight: FontWeight.w800,
+                      fontSize: 15,
                     ),
                   ),
                 ],
@@ -242,7 +248,7 @@ class _AdminOrderTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '${order.customerLabel}, ${order.orderType.label}',
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                style: const TextStyle(color: AppColors.slate, fontSize: 12),
               ),
               const SizedBox(height: 4),
               Text(
@@ -250,12 +256,12 @@ class _AdminOrderTile extends StatelessWidget {
                   'dd MMM yyyy, HH:mm',
                   'id_ID',
                 ).format(order.createdAt),
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                style: const TextStyle(color: AppColors.slate, fontSize: 12),
               ),
-              const SizedBox(height: 13),
+              const SizedBox(height: 14),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   StatusBadge.order(order.orderStatus),
                   StatusBadge.payment(order.paymentStatus),

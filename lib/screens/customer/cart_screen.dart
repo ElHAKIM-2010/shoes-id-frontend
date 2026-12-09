@@ -18,7 +18,16 @@ class CartScreen extends StatelessWidget {
     final cart = context.watch<CartProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Keranjang')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text('Keranjang', style: TextStyle(fontWeight: FontWeight.w900)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.ink),
+          onPressed: onBrowseShoes,
+        ),
+      ),
       body: SafeArea(
         child: cart.isEmpty
             ? MessageState(
@@ -32,9 +41,9 @@ class CartScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                       itemCount: cart.lines.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
                         final line = cart.lines[index];
                         return _CartLineTile(line: line);
@@ -42,9 +51,12 @@ class CartScreen extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
                     decoration: const BoxDecoration(
-                      color: AppColors.darkBrown,
+                      color: AppColors.ink,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,8 +67,9 @@ class CartScreen extends StatelessWidget {
                               child: Text(
                                 'Subtotal',
                                 style: TextStyle(
-                                  color: Color(0xFFCCCCCC),
+                                  color: Color(0xB3FFFFFF),
                                   fontWeight: FontWeight.w600,
+                                  fontSize: 14,
                                 ),
                               ),
                             ),
@@ -64,20 +77,20 @@ class CartScreen extends StatelessWidget {
                               formatRupiah(cart.subtotal),
                               style: const TextStyle(
                                 color: AppColors.paper,
-                                fontSize: 19,
+                                fontSize: 22,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.paper,
-                            foregroundColor: AppColors.darkBrown,
-                            minimumSize: const Size.fromHeight(54),
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.paper,
+                            minimumSize: const Size.fromHeight(56),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                           ),
                           onPressed: () {
@@ -88,7 +101,10 @@ class CartScreen extends StatelessWidget {
                             );
                           },
                           icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-                          label: const Text('Lanjut bayar'),
+                          label: const Text(
+                            'Lanjut bayar',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
                         ),
                       ],
                     ),
@@ -111,24 +127,20 @@ class _CartLineTile extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.line),
-      ),
+      decoration: cardDecoration(),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
             child: Image.asset(
               'assets/images/shoes.jpg',
-              width: 64,
-              height: 64,
+              width: 76,
+              height: 76,
               fit: BoxFit.cover,
             ),
           ),
-          const SizedBox(width: 13),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,7 +148,7 @@ class _CartLineTile extends StatelessWidget {
                 Text(
                   line.shoe.name,
                   style: const TextStyle(
-                    color: AppColors.darkBrown,
+                    color: AppColors.ink,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -144,12 +156,19 @@ class _CartLineTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   'Ukuran ${line.size}',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppColors.slate,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '${formatRupiah(line.shoe.price)} / item',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppColors.slate,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -163,8 +182,9 @@ class _CartLineTile extends StatelessWidget {
                     Text(
                       formatRupiah(line.subtotal),
                       style: const TextStyle(
-                        color: AppColors.sepatu,
-                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
                       ),
                     ),
                   ],

@@ -140,7 +140,16 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
     }.toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Edit Sepatu' : 'Tambah Sepatu')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          isEditing ? 'Edit Sepatu' : 'Tambah Sepatu',
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -164,7 +173,7 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Nama sepatu',
-                          hintText: 'Contoh: Es Sepatu Shoes',
+                          hintText: 'Contoh: Nike Air Zoom',
                           prefixIcon: Icon(Icons.directions_run_outlined),
                         ),
                         validator: (value) {
@@ -181,7 +190,7 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Kategori',
-                          hintText: 'Running, Lifestyle, atau Makanan',
+                          hintText: 'Running, Lifestyle, Basketball',
                           prefixIcon: Icon(Icons.category_outlined),
                         ),
                         validator: (value) {
@@ -214,7 +223,7 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Harga',
-                          hintText: 'Contoh: 15000',
+                          hintText: 'Contoh: 1500000',
                           prefixText: 'Rp ',
                           prefixIcon: Icon(Icons.payments_outlined),
                         ),
@@ -233,7 +242,8 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                         textCapitalization: TextCapitalization.sentences,
                         decoration: const InputDecoration(
                           labelText: 'Deskripsi',
-                          hintText: 'Jelaskan bahan, model, atau keunggulan sepatu',
+                          hintText:
+                              'Jelaskan bahan, model, atau keunggulan sepatu',
                           alignLabelWithHint: true,
                           prefixIcon: Icon(Icons.notes_rounded),
                         ),
@@ -247,7 +257,8 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                         decoration: const InputDecoration(
                           labelText: 'URL gambar',
                           hintText: 'https://...',
-                          helperText: 'Tempel tautan file gambar, bukan halaman artikel',
+                          helperText:
+                              'Tempel tautan file gambar, bukan halaman artikel',
                           helperMaxLines: 2,
                           prefixIcon: Icon(Icons.image_outlined),
                         ),
@@ -326,10 +337,10 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                           return Padding(
                             padding: const EdgeInsets.only(top: 12),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(14),
                               child: Container(
                                 height: 176,
-                                color: AppColors.cream,
+                                color: AppColors.ash,
                                 child: isValidUrl
                                     ? Image.network(
                                         imageUrl,
@@ -344,19 +355,22 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                                                     icon: Icons
                                                         .hourglass_top_rounded,
                                                     title: 'Memuat foto',
-                                                    message: 'Foto sedang diambil dari tautan',
+                                                    message:
+                                                        'Foto sedang diambil dari tautan',
                                                   ),
                                         errorBuilder: (_, _, _) =>
                                             const _PreviewMessage(
                                               icon: Icons.link_off_rounded,
                                               title: 'Foto belum bisa dimuat',
-                                              message: 'Gunakan tautan file gambar, bukan halaman artikel\nKlik kanan foto lalu salin alamat gambar',
+                                              message:
+                                                  'Gunakan tautan file gambar, bukan halaman artikel\nKlik kanan foto lalu salin alamat gambar',
                                             ),
                                       )
                                     : const _PreviewMessage(
                                         icon: Icons.link_rounded,
                                         title: 'Lengkapi URL gambar',
-                                        message: 'Gunakan alamat lengkap dengan http:// atau https://',
+                                        message:
+                                            'Gunakan alamat lengkap dengan http:// atau https://',
                                       ),
                               ),
                             ),
@@ -367,8 +381,8 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                       Material(
                         color: AppColors.paper,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          side: const BorderSide(color: AppColors.line),
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(color: AppColors.fog),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: SwitchListTile(
@@ -379,15 +393,15 @@ class _AdminShoeFormScreenState extends State<AdminShoeFormScreen> {
                           title: const Text(
                             'Tersedia untuk dipesan',
                             style: TextStyle(
-                              color: AppColors.darkBrown,
+                              color: AppColors.ink,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           subtitle: const Text(
                             'Matikan jika sepatu sedang habis.',
-                            style: TextStyle(color: AppColors.muted),
+                            style: TextStyle(color: AppColors.slate),
                           ),
-                          activeThumbColor: AppColors.success,
+                          activeThumbColor: AppColors.primary,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 4,
@@ -432,13 +446,13 @@ class _PreviewMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColors.sepatu, size: 30),
+            Icon(icon, color: AppColors.primary, size: 30),
             const SizedBox(height: 10),
             Text(
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: AppColors.darkBrown,
+                color: AppColors.ink,
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
@@ -448,7 +462,7 @@ class _PreviewMessage extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: AppColors.muted,
+                color: AppColors.slate,
                 fontSize: 12,
                 height: 1.45,
               ),
@@ -471,7 +485,7 @@ class _ErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
         color: AppColors.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.danger.withValues(alpha: 0.22)),
       ),
       child: Row(

@@ -7,8 +7,8 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_exception.dart';
 import '../../services/shoe_service.dart';
 import '../../widgets/brand_mark.dart';
-import '../../utils/money_formatter.dart';
 import '../../widgets/message_state.dart';
+import '../../widgets/shoe_card.dart';
 import '../shoe_detail_screen.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
@@ -96,9 +96,17 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Keluar dari akun?'),
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Text(
+          'Keluar dari akun?',
+          style: headlineStyle(size: 18),
+        ),
         content: const Text(
           'Kamu perlu masuk lagi untuk melanjutkan pemesanan.',
+          style: TextStyle(color: AppColors.slate),
         ),
         actions: [
           TextButton(
@@ -136,154 +144,134 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return RefreshIndicator(
-              color: AppColors.sepatu,
-              onRefresh: _loadShoes,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: _HomeHeader(auth: auth, onLogout: _confirmLogout),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextField(
-                            controller: _searchController,
-                            textInputAction: TextInputAction.search,
-                            decoration: InputDecoration(
-                              hintText: 'Cari sepatu kesukaanmu',
-                              prefixIcon: const Icon(Icons.search_rounded),
-                              suffixIcon: _query.isEmpty
-                                  ? null
-                                  : IconButton(
-                                      tooltip: 'Hapus pencarian',
-                                      onPressed: _searchController.clear,
-                                      icon: const Icon(
-                                        Icons.close_rounded,
-                                        size: 20,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                for (final category in _categories)
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: ChoiceChip(
-                                      label: Text(category),
-                                      selected: _selectedCategory == category,
-                                      onSelected: (_) {
-                                        setState(
-                                          () => _selectedCategory = category,
-                                        );
-                                      },
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'DROP TERBARU',
-                                  style: TextStyle(
-                                    color: AppColors.darkBrown,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.6,
-                                  ),
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: _loadShoes,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: _HomeHeader(auth: auth, onLogout: _confirmLogout),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _SearchField(controller: _searchController),
+                      const SizedBox(height: 16),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final category in _categories)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: ChoiceChip(
+                                  label: Text(category),
+                                  selected: _selectedCategory == category,
+                                  onSelected: (_) {
+                                    setState(
+                                      () => _selectedCategory = category,
+                                    );
+                                  },
                                 ),
                               ),
-                              if (!_isLoading && _errorMessage == null)
-                                Text(
-                                  '${visibleShoes.length} sepatu',
-                                  style: const TextStyle(
-                                    color: AppColors.muted,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'DROP TERBARU',
+                              style: TextStyle(
+                                color: AppColors.ink,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
                           ),
-                          const SizedBox(height: 14),
+                          if (!_isLoading && _errorMessage == null)
+                            Text(
+                              '${visibleShoes.length} sepatu',
+                              style: const TextStyle(
+                                color: AppColors.slate,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                         ],
                       ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+              ),
+              if (_isLoading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
+                )
+              else if (_errorMessage != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: MessageState(
+                    icon: Icons.wifi_off_rounded,
+                    title: 'Sepatu belum bisa dimuat',
+                    message: _errorMessage!,
+                    actionLabel: 'Coba lagi',
+                    onAction: _loadShoes,
+                  ),
+                )
+              else if (_shoes.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: MessageState(
+                    icon: Icons.directions_run_outlined,
+                    title: 'Belum ada sepatu nih',
+                    message: 'Admin belum upload sepatu. Refresh aja nanti ya.',
+                    actionLabel: 'Refresh',
+                    onAction: _loadShoes,
+                  ),
+                )
+              else if (visibleShoes.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: MessageState(
+                    icon: Icons.search_off_rounded,
+                    title: 'Gak ketemu',
+                    message: 'Coba kata kunci lain atau pilih "Semua" ya.',
+                    actionLabel: 'Reset filter',
+                    onAction: _resetFilter,
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  sliver: SliverGrid.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.72,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                    ),
+                    itemCount: visibleShoes.length,
+                    itemBuilder: (context, index) => ShoeCard(
+                      shoe: visibleShoes[index],
+                      showLike: true,
+                      onTap: () => _openDetail(visibleShoes[index]),
                     ),
                   ),
-                  if (_isLoading)
-                    const SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.sepatu,
-                        ),
-                      ),
-                    )
-                  else if (_errorMessage != null)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: MessageState(
-                        icon: Icons.wifi_off_rounded,
-                        title: 'Sepatu belum bisa dimuat',
-                        message: _errorMessage!,
-                        actionLabel: 'Coba lagi',
-                        onAction: _loadShoes,
-                      ),
-                    )
-                  else if (_shoes.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: MessageState(
-                        icon: Icons.directions_run_outlined,
-                        title: 'Belum ada sepatu nih',
-                        message: 'Admin belum upload sepatu. Refresh aja nanti ya.',
-                        actionLabel: 'Refresh',
-                        onAction: _loadShoes,
-                      ),
-                    )
-                  else if (visibleShoes.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: MessageState(
-                        icon: Icons.search_off_rounded,
-                        title: 'Gak ketemu',
-                        message:
-                            'Coba kata kunci lain atau pilih "Semua" ya.',
-                        actionLabel: 'Reset filter',
-                        onAction: _resetFilter,
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-                      sliver: SliverList.separated(
-                        itemCount: visibleShoes.length,
-                        separatorBuilder: (_, _) => const Divider(
-                          height: 1,
-                          color: AppColors.line,
-                        ),
-                        itemBuilder: (context, index) => ShoeListTile(
-                          shoe: visibleShoes[index],
-                          onTap: () => _openDetail(visibleShoes[index]),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -308,27 +296,26 @@ class _HomeHeader extends StatelessWidget {
         : 'Selamat malam';
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 14, 0),
+      padding: const EdgeInsets.fromLTRB(20, 16, 14, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Expanded(child: BrandMark(iconSize: 39)),
+              const Expanded(child: BrandMark(iconSize: 36)),
               IconButton(
                 tooltip: 'Keluar',
                 onPressed: onLogout,
                 icon: const Icon(Icons.logout_rounded),
-                color: AppColors.sepatu,
+                color: AppColors.primary,
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Container(
-            padding: const EdgeInsets.all(21),
-            decoration: BoxDecoration(
-              color: AppColors.darkBrown,
-              borderRadius: BorderRadius.circular(8),
+            padding: const EdgeInsets.all(20),
+            decoration: cardDecoration(
+              color: AppColors.ink,
             ),
             child: Row(
               children: [
@@ -339,27 +326,27 @@ class _HomeHeader extends StatelessWidget {
                       Text(
                         '$greeting, ${auth.user?.firstName ?? 'Kamu'}.',
                         style: TextStyle(
-                          color: AppColors.cream.withValues(alpha: 0.72),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       const Text(
-                        'STEP UP\nYOUR GAME',
+                        'STEP UP',
                         style: TextStyle(
-                          color: AppColors.paper,
-                          fontSize: 30,
-                          height: 1.08,
+                          color: Colors.white,
+                          fontSize: 26,
+                          height: 1.05,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.4,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 6),
                       Text(
                         'Sneakers Nike ori, harga bersahabat.',
                         style: TextStyle(
-                          color: AppColors.cream.withValues(alpha: 0.7),
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
                         ),
                       ),
@@ -368,11 +355,11 @@ class _HomeHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   child: Image.asset(
                     'assets/images/shoes.jpg',
-                    width: 112,
-                    height: 132,
+                    width: 100,
+                    height: 118,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -385,122 +372,48 @@ class _HomeHeader extends StatelessWidget {
   }
 }
 
-class ShoeListTile extends StatelessWidget {
-  final ShoeItem shoe;
-  final VoidCallback? onTap;
+class _SearchField extends StatelessWidget {
+  final TextEditingController controller;
 
-  const ShoeListTile({super.key, required this.shoe, this.onTap});
+  const _SearchField({required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final Widget image = shoe.imageUrl == null
-        ? Image.asset(
-            'assets/images/shoes.jpg',
-            width: 84,
-            height: 84,
-            fit: BoxFit.cover,
-          )
-        : Image.network(
-            shoe.imageUrl!,
-            width: 84,
-            height: 84,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Image.asset(
-              'assets/images/shoes.jpg',
-              width: 84,
-              height: 84,
-              fit: BoxFit.cover,
-            ),
-          );
-
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: image,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${shoe.brand} • ${shoe.category.toUpperCase()}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    shoe.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.darkBrown,
-                      fontSize: 16,
-                      height: 1.2,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Ukuran ${shoe.sizes.take(3).join('/')}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  Row(
-                    children: [
-                      Text(
-                        formatRupiah(shoe.price),
-                        style: const TextStyle(
-                          color: AppColors.sepatu,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      if (shoe.isAvailable)
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: AppColors.success,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: AppColors.muted,
-              ),
-            ),
-          ],
+    return Container(
+      decoration: cardDecoration(
+        color: AppColors.paper,
+        radius: 16,
+        border: Border.all(color: AppColors.fog),
+      ),
+      child: TextField(
+        controller: controller,
+        textInputAction: TextInputAction.search,
+        style: const TextStyle(
+          color: AppColors.ink,
+          fontWeight: FontWeight.w600,
+        ),
+        decoration: InputDecoration(
+          hintText: 'Cari sepatu kesukaanmu',
+          hintStyle: const TextStyle(
+            color: AppColors.slate,
+            fontWeight: FontWeight.w500,
+          ),
+          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Hapus pencarian',
+                  onPressed: controller.clear,
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  color: AppColors.slate,
+                ),
+          border: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
         ),
       ),
     );

@@ -103,15 +103,21 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: Text(
           status == PaymentStatus.paid
               ? 'Setujui pembayaran?'
               : 'Tolak pembayaran?',
+          style: headlineStyle(size: 17),
         ),
         content: Text(
           status == PaymentStatus.paid
               ? 'Pesanan #${payment.orderId} akan ditandai lunas.'
               : 'Customer perlu mengirim ulang bukti untuk pesanan #${payment.orderId}.',
+          style: const TextStyle(color: AppColors.slate),
         ),
         actions: [
           TextButton(
@@ -138,6 +144,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                 ? 'Pembayaran #${payment.orderId} disetujui'
                 : 'Pembayaran #${payment.orderId} ditolak',
           ),
+          backgroundColor: AppColors.primary,
         ),
       );
       _historyLoaded = false;
@@ -161,6 +168,10 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: Text(title),
         content: SizedBox(
           width: 320,
@@ -172,7 +183,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
               children: [
                 const Icon(
                   Icons.broken_image_outlined,
-                  color: AppColors.muted,
+                  color: AppColors.slate,
                   size: 42,
                 ),
                 const SizedBox(height: 12),
@@ -194,12 +205,20 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Verifikasi Pembayaran')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'Verifikasi Pembayaran',
+          style: TextStyle(fontWeight: FontWeight.w900),
+        ),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               child: Row(
                 children: [
@@ -208,7 +227,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                     selected: _view == _PaymentsView.pending,
                     onSelected: (_) => _changeView(_PaymentsView.pending),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   ChoiceChip(
                     label: const Text('History'),
                     selected: _view == _PaymentsView.history,
@@ -219,7 +238,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.sepatu,
+                color: AppColors.primary,
                 onRefresh: _refresh,
                 child: _view == _PaymentsView.pending
                     ? _buildPending()
@@ -234,7 +253,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
 
   Widget _buildPending() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
 
     if (_errorMessage != null) {
@@ -259,108 +278,126 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       itemCount: _payments.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
         final payment = _payments[index];
         final isUpdating = _updatingOrderId == payment.orderId;
 
         return Container(
-          padding: const EdgeInsets.all(17),
-          decoration: BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          decoration: cardDecoration(),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.fog),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Pesanan #${payment.orderId}',
-                      style: const TextStyle(
-                        color: AppColors.darkBrown,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    formatRupiah(payment.totalPrice),
-                    style: const TextStyle(
-                      color: AppColors.sepatu,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 5),
-              Text(
-                payment.customerName,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                payment.customerEmail,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                '${payment.paymentMethod.label}, ${DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(payment.createdAt)}',
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 14),
-              OutlinedButton.icon(
-                onPressed: () => _showProof(
-                  payment.proofUrl,
-                  'Bukti #${payment.orderId}',
-                ),
-                icon: const Icon(Icons.image_outlined),
-                label: const Text('Lihat bukti'),
-              ),
-              const SizedBox(height: 10),
-              if (isUpdating)
-                const Center(child: CircularProgressIndicator())
-              else
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.danger,
-                          side: const BorderSide(
-                            color: AppColors.danger,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Pesanan #${payment.orderId}',
+                          style: const TextStyle(
+                            color: AppColors.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        onPressed: () => _verify(
-                          payment,
-                          PaymentStatus.rejected,
+                      ),
+                      Text(
+                        formatRupiah(payment.totalPrice),
+                        style: const TextStyle(
+                          color: AppColors.primaryDark,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
                         ),
-                        icon: const Icon(Icons.close_rounded),
-                        label: const Text('Tolak'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    payment.customerName,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    payment.customerEmail,
+                    style: const TextStyle(
+                      color: AppColors.slate,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${payment.paymentMethod.label}, ${DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(payment.createdAt)}',
+                    style: const TextStyle(
+                      color: AppColors.slate,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      minimumSize: const Size.fromHeight(44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.success,
-                        ),
-                        onPressed: () =>
-                            _verify(payment, PaymentStatus.paid),
-                        icon: const Icon(Icons.check_rounded),
-                        label: const Text('Setujui'),
-                      ),
+                    onPressed: () => _showProof(
+                      payment.proofUrl,
+                      'Bukti #${payment.orderId}',
                     ),
-                  ],
-                ),
-            ],
+                    icon: const Icon(Icons.image_outlined),
+                    label: const Text('Lihat bukti'),
+                  ),
+                  const SizedBox(height: 10),
+                  if (isUpdating)
+                    const Center(child: CircularProgressIndicator())
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.danger,
+                              side: const BorderSide(
+                                color: AppColors.danger,
+                              ),
+                              minimumSize: const Size.fromHeight(44),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: () => _verify(
+                              payment,
+                              PaymentStatus.rejected,
+                            ),
+                            icon: const Icon(Icons.close_rounded),
+                            label: const Text('Tolak'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.success,
+                            ),
+                            onPressed: () =>
+                                _verify(payment, PaymentStatus.paid),
+                            icon: const Icon(Icons.check_rounded),
+                            label: const Text('Setujui'),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -369,7 +406,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
 
   Widget _buildHistory() {
     if (_isLoadingHistory) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
 
     if (_historyError != null) {
@@ -394,94 +431,105 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       itemCount: _history.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
         final entry = _history[index];
         final proofUrl = entry.proofUrl?.trim() ?? '';
 
         return Container(
-          padding: const EdgeInsets.all(17),
-          decoration: BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Pesanan #${entry.orderId}',
-                      style: const TextStyle(
-                        color: AppColors.darkBrown,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+          decoration: cardDecoration(),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.fog),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Pesanan #${entry.orderId}',
+                        style: const TextStyle(
+                          color: AppColors.ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    formatRupiah(entry.totalPrice),
-                    style: const TextStyle(
-                      color: AppColors.sepatu,
-                      fontWeight: FontWeight.w800,
+                    Text(
+                      formatRupiah(entry.totalPrice),
+                      style: const TextStyle(
+                        color: AppColors.primaryDark,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               const SizedBox(height: 5),
               Text(
                 entry.customerName,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                entry.customerEmail,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                '${entry.paymentMethod.label}, ${DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(entry.createdAt)}',
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  StatusBadge.payment(entry.paymentStatus),
-                  StatusBadge.order(entry.orderStatus),
-                ],
-              ),
-              if (entry.verifiedAt != null) ...[
-                const SizedBox(height: 10),
                 Text(
-                  'Diverifikasi ${DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(entry.verifiedAt!.toLocal())}'
-                  '${entry.verifiedBy == null || entry.verifiedBy!.isEmpty ? '' : ' oleh ${entry.verifiedBy}'}',
+                  entry.customerEmail,
                   style: const TextStyle(
-                    color: AppColors.muted,
+                    color: AppColors.slate,
                     fontSize: 12,
                   ),
                 ),
-              ],
-              if (proofUrl.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => _showProof(
-                    proofUrl,
-                    'Bukti #${entry.orderId}',
+                const SizedBox(height: 5),
+                Text(
+                  '${entry.paymentMethod.label}, ${DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(entry.createdAt)}',
+                  style: const TextStyle(
+                    color: AppColors.slate,
+                    fontSize: 12,
                   ),
-                  icon: const Icon(Icons.image_outlined),
-                  label: const Text('Lihat bukti'),
                 ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    StatusBadge.payment(entry.paymentStatus),
+                    StatusBadge.order(entry.orderStatus),
+                  ],
+                ),
+                if (entry.verifiedAt != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'Diverifikasi ${DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(entry.verifiedAt!.toLocal())}'
+                    '${entry.verifiedBy == null || entry.verifiedBy!.isEmpty ? '' : ' oleh ${entry.verifiedBy}'}',
+                    style: const TextStyle(
+                      color: AppColors.slate,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+                if (proofUrl.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      minimumSize: const Size.fromHeight(44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => _showProof(
+                      proofUrl,
+                      'Bukti #${entry.orderId}',
+                    ),
+                    icon: const Icon(Icons.image_outlined),
+                    label: const Text('Lihat bukti'),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },

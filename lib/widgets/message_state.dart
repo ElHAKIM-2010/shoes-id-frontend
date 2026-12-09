@@ -23,46 +23,53 @@ class MessageState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(32),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
+          constraints: const BoxConstraints(maxWidth: 380),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 68,
-                height: 68,
+                width: 88,
+                height: 88,
                 decoration: BoxDecoration(
-                  color: AppColors.paper,
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.line),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                  ),
                 ),
-                child: Icon(icon, color: AppColors.sepatu, size: 29),
+                child: Icon(icon, color: AppColors.primary, size: 34),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.darkBrown,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: headlineStyle(size: 20),
               ),
-              const SizedBox(height: 9),
+              const SizedBox(height: 12),
               Text(
                 message,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: AppColors.muted,
-                  height: 1.55,
+                  color: AppColors.slate,
+                  height: 1.6,
                   fontSize: 14,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 22),
+                const SizedBox(height: 26),
                 PressableScale(
                   child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      minimumSize: const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
                     onPressed: onAction,
                     child: Text(actionLabel!),
                   ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../config/app_theme.dart';
-import 'brand_mark.dart';
 import 'pressable_scale.dart';
 
 class AuthScaffold extends StatelessWidget {
@@ -31,14 +30,18 @@ class AuthScaffold extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _MobileHeader(
-                      height: constraints.maxWidth < 600 ? 150 : 170,
+                      height: constraints.maxWidth < 600 ? 220 : 260,
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 34),
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 460),
-                          child: _animatedForm(context),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+                            decoration: cardDecoration(),
+                            child: _animatedForm(context),
+                          ),
                         ),
                       ),
                     ),
@@ -87,13 +90,13 @@ class AuthScaffold extends StatelessWidget {
   Widget _animatedForm(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 420),
+      duration: const Duration(milliseconds: 500),
       curve: Curves.easeOutCubic,
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
           child: Transform.translate(
-            offset: Offset(0, (1 - value) * 18),
+            offset: Offset(0, (1 - value) * 20),
             child: child,
           ),
         );
@@ -108,36 +111,101 @@ class AuthScaffold extends StatelessWidget {
               child: PressableScale(
                 child: IconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.ink,
+                  ),
                   tooltip: 'Kembali',
                 ),
               ),
             )
           else
             const SizedBox(height: 4),
-          const Align(alignment: Alignment.centerLeft, child: BrandMark()),
-          const SizedBox(height: 34),
           Text(
             title,
             style: const TextStyle(
-              color: AppColors.darkBrown,
-              fontSize: 32,
-              height: 1.12,
+              color: AppColors.ink,
+              fontSize: 30,
+              height: 1.1,
               fontWeight: FontWeight.w900,
-              letterSpacing: 0.2,
+              letterSpacing: -0.6,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             subtitle,
             style: const TextStyle(
-              color: AppColors.muted,
+              color: AppColors.slate,
               fontSize: 14,
-              height: 1.55,
+              height: 1.6,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 28),
           child,
+        ],
+      ),
+    );
+  }
+}
+
+class _MobileHeader extends StatelessWidget {
+  final double height;
+
+  const _MobileHeader({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: const BoxDecoration(gradient: AppColors.gradient),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    'assets/images/nike_swoosh.svg',
+                    width: 30,
+                    height: 30,
+                    fit: BoxFit.contain,
+                    colorFilter: const ColorFilter.mode(
+                      Colors.white,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'STEP UP\nYOUR GAME',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      height: 1.05,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ColorFiltered(
+            colorFilter: const ColorFilter.mode(
+              Colors.black,
+              BlendMode.srcATop,
+            ),
+            child: Image.asset(
+              'assets/images/shoes.jpg',
+              width: 140,
+              height: height,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          ),
         ],
       ),
     );
@@ -154,19 +222,11 @@ class _RunningVisual extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColorFiltered(
-          colorFilter: const ColorFilter.matrix(<double>[
-            0.2126, 0.7152, 0.0722, 0, 0,
-            0.2126, 0.7152, 0.0722, 0, 0,
-            0.2126, 0.7152, 0.0722, 0, 0,
-            0, 0, 0, 1, 0,
-          ]),
-          child: Image.asset(
-            'assets/images/shoes.jpg',
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            excludeFromSemantics: true,
-          ),
+        Image.asset(
+          'assets/images/shoes.jpg',
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          excludeFromSemantics: true,
         ),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -175,40 +235,47 @@ class _RunningVisual extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 Colors.transparent,
-                AppColors.darkBrown.withValues(alpha: 0.18),
-                AppColors.darkBrown.withValues(alpha: 0.9),
+                AppColors.ink.withValues(alpha: 0.2),
+                AppColors.ink.withValues(alpha: 0.85),
               ],
-              stops: const [0, 0.42, 1],
+              stops: const [0, 0.45, 1],
             ),
           ),
         ),
         Positioned(
-          top: compact ? 18 : 28,
-          left: compact ? 20 : 30,
+          top: compact ? 16 : 24,
+          left: compact ? 18 : 28,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.circular(24),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x40FF6B00),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SvgPicture.asset(
                   'assets/images/nike_swoosh.svg',
-                  width: 22,
-                  height: 22,
+                  width: 20,
+                  height: 20,
                   fit: BoxFit.contain,
                   colorFilter: const ColorFilter.mode(
-                    Colors.black,
+                    Colors.white,
                     BlendMode.srcIn,
                   ),
                 ),
-                const SizedBox(width: 7),
-                Text(
+                const SizedBox(width: 8),
+                const Text(
                   'SHOES.ID',
                   style: TextStyle(
-                    color: AppColors.sepatu,
+                    color: Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1,
@@ -219,114 +286,36 @@ class _RunningVisual extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: compact ? 22 : 32,
-          right: compact ? 22 : 32,
-          bottom: compact ? 22 : 36,
+          left: compact ? 20 : 30,
+          right: compact ? 20 : 30,
+          bottom: compact ? 20 : 34,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'STEP UP\nYOUR GAME',
                 style: TextStyle(
-                  color: AppColors.paper,
-                  fontSize: compact ? 28 : 38,
-                  height: 1.08,
+                  color: Colors.white,
+                  fontSize: compact ? 30 : 40,
+                  height: 1.05,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.4,
                 ),
               ),
-              const SizedBox(height: 9),
+              const SizedBox(height: 10),
               Text(
                 'Sneakers ori, harga bersahabat',
                 style: TextStyle(
-                  color: AppColors.cream.withValues(alpha: 0.9),
-                  fontSize: compact ? 12 : 14,
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: compact ? 12 : 15,
                   height: 1.4,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-class _MobileHeader extends StatelessWidget {
-  final double height;
-
-  const _MobileHeader({required this.height});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      color: AppColors.darkBrown,
-      child: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    children: [
-                      SvgPicture.asset(
-                        'assets/images/nike_swoosh.svg',
-                        width: 30,
-                        height: 30,
-                        fit: BoxFit.contain,
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      const Text(
-                        'SHOES.ID',
-                        style: TextStyle(
-                          color: AppColors.paper,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.6,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'STEP UP\nYOUR GAME',
-                    style: TextStyle(
-                      color: AppColors.paper,
-                      fontSize: 24,
-                      height: 1.08,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          ColorFiltered(
-            colorFilter: const ColorFilter.matrix(<double>[
-              0.2126, 0.7152, 0.0722, 0, 0,
-              0.2126, 0.7152, 0.0722, 0, 0,
-              0.2126, 0.7152, 0.0722, 0, 0,
-              0, 0, 0, 1, 0,
-            ]),
-            child: Image.asset(
-              'assets/images/shoes.jpg',
-              width: 132,
-              height: height,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

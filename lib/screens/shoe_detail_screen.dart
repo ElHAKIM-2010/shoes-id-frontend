@@ -38,7 +38,22 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
     final quantity = cart?.quantityOf(shoe.id, _selectedSize) ?? 0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Sepatu')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'Detail Sepatu',
+          style: TextStyle(fontWeight: FontWeight.w900),
+        ),
+        leading: const BackButton(color: AppColors.ink),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_rounded, color: AppColors.ink),
+            onPressed: () {},
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
@@ -60,16 +75,23 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.darkBrown,
-                          borderRadius: BorderRadius.circular(8),
+                          color: AppColors.ink,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x30000000),
+                              blurRadius: 12,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
                         ),
                         child: Text(
                           formatRupiah(shoe.price),
                           style: const TextStyle(
                             color: AppColors.paper,
-                            fontSize: 16,
+                            fontSize: 17,
                             fontWeight: FontWeight.w900,
-                            letterSpacing: 0.3,
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
@@ -77,7 +99,7 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -89,10 +111,10 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: AppColors.muted,
+                                color: AppColors.primary,
                                 fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.4,
                               ),
                             ),
                           ),
@@ -103,57 +125,48 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
                       Text(
                         shoe.name,
                         style: const TextStyle(
-                          color: AppColors.darkBrown,
-                          fontSize: 27,
-                          height: 1.12,
+                          color: AppColors.ink,
+                          fontSize: 28,
+                          height: 1.1,
                           fontWeight: FontWeight.w900,
-                          letterSpacing: 0.2,
+                          letterSpacing: -0.6,
                         ),
                       ),
                       const SizedBox(height: 20),
-                      const Row(
-                        children: [
-                          SizedBox(
-                            width: 5,
-                            height: 20,
-                            child: ColoredBox(color: AppColors.darkBrown),
-                          ),
-                          SizedBox(width: 10),
-                          Text(
-                            'Tentang Sepatu',
-                            style: TextStyle(
-                              color: AppColors.darkBrown,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
+                      const Text(
+                        'Tentang Sepatu',
+                        style: TextStyle(
+                          color: AppColors.ink,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       Text(
                         shoe.description ??
                             'Deskripsi sepatu belum ditambahkan.',
                         style: const TextStyle(
-                          color: AppColors.muted,
+                          color: AppColors.slate,
                           fontSize: 14,
-                          height: 1.6,
+                          height: 1.7,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 26),
                       const Text(
                         'Pilih ukuran (EUR)',
                         style: TextStyle(
-                          color: AppColors.darkBrown,
+                          color: AppColors.ink,
                           fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: 10,
+                        runSpacing: 10,
                         children: [
                           for (final size in shoe.sizes)
                             GestureDetector(
@@ -161,39 +174,50 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
                                   ? () => setState(() => _selectedSize = size)
                                   : null,
                               child: Container(
-                                width: 54,
-                                height: 46,
+                                width: 60,
+                                height: 56,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: _selectedSize == size
-                                      ? AppColors.darkBrown
+                                      ? AppColors.primary
                                       : AppColors.paper,
                                   border: Border.all(
-                                    color: AppColors.darkBrown,
-                                    width: _selectedSize == size ? 1.5 : 1,
+                                    color: _selectedSize == size
+                                        ? AppColors.primary
+                                        : AppColors.fog,
+                                    width: _selectedSize == size ? 1.5 : 1.2,
                                   ),
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: _selectedSize == size
+                                      ? const [
+                                          BoxShadow(
+                                            color: Color(0x30FF6B00),
+                                            blurRadius: 10,
+                                            offset: Offset(0, 4),
+                                          ),
+                                        ]
+                                      : null,
                                 ),
                                 child: Text(
                                   size,
                                   style: TextStyle(
                                     color: _selectedSize == size
                                         ? AppColors.paper
-                                        : AppColors.darkBrown,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
+                                        : AppColors.ink,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w900,
                                   ),
                                 ),
                               ),
                             ),
                         ],
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
                       Row(
                         children: [
                           Container(
-                            width: 8,
-                            height: 8,
+                            width: 10,
+                            height: 10,
                             decoration: BoxDecoration(
                               color: shoe.isAvailable
                                   ? AppColors.success
@@ -201,14 +225,14 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               shoe.isAvailable
                                   ? 'Sepatu ini tersedia untuk dibeli.'
                                   : 'Sepatu ini sedang habis.',
                               style: const TextStyle(
-                                color: AppColors.darkBrown,
+                                color: AppColors.ink,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -224,10 +248,13 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
           ),
           if (isAdmin || (cart != null && shoe.isAvailable))
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-              decoration: const BoxDecoration(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              decoration: cardDecoration(
                 color: AppColors.paper,
-                border: Border(top: BorderSide(color: AppColors.line)),
+                radius: 0,
+                border: const Border(
+                  top: BorderSide(color: AppColors.fog),
+                ),
               ),
               child: isAdmin
                   ? FilledButton.icon(
@@ -247,8 +274,9 @@ class _ShoeDetailScreenState extends State<ShoeDetailScreen> {
                           child: Text(
                             '$quantity sudah di keranjang',
                             style: const TextStyle(
-                              color: AppColors.sepatu,
-                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
                             ),
                           ),
                         ),
@@ -301,19 +329,24 @@ class _AvailabilityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: isAvailable
             ? AppColors.success.withValues(alpha: 0.1)
             : AppColors.danger.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isAvailable
+              ? AppColors.success.withValues(alpha: 0.3)
+              : AppColors.danger.withValues(alpha: 0.3),
+        ),
       ),
       child: Text(
         isAvailable ? 'Tersedia' : 'Habis',
         style: TextStyle(
           color: isAvailable ? AppColors.success : AppColors.danger,
           fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
@@ -350,7 +383,7 @@ class _DetailImage extends StatelessWidget {
         child: Center(
           child: Icon(
             Icons.directions_run_rounded,
-            color: AppColors.sepatu.withValues(alpha: 0.72),
+            color: AppColors.primary.withValues(alpha: 0.6),
             size: 48,
           ),
         ),

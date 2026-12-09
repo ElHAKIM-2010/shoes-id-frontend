@@ -8,6 +8,7 @@ import 'package:shoesid/services/api_client.dart';
 import 'package:shoesid/services/auth_service.dart';
 import 'package:shoesid/services/shoe_service.dart';
 import 'package:shoesid/services/session_storage.dart';
+import 'package:shoesid/widgets/shoe_card.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,7 +58,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ShoeListTile, 'Americano'));
+    await tester.tap(find.widgetWithText(ShoeCard, 'Americano'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ShoeDetailScreen), findsOneWidget);
@@ -119,14 +120,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ShoeListTile, 'Americano'), findsOneWidget);
-    expect(find.widgetWithText(ShoeListTile, 'Matcha Latte'), findsOneWidget);
+    expect(find.widgetWithText(ShoeCard, 'Americano'), findsOneWidget);
+    expect(find.widgetWithText(ShoeCard, 'Matcha Latte'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Americano');
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ShoeListTile, 'Americano'), findsOneWidget);
-    expect(find.widgetWithText(ShoeListTile, 'Matcha Latte'), findsNothing);
+    expect(find.widgetWithText(ShoeCard, 'Americano'), findsOneWidget);
+    expect(find.widgetWithText(ShoeCard, 'Matcha Latte'), findsNothing);
     expect(find.text('1 sepatu'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'tidak ada');
@@ -138,14 +139,14 @@ void main() {
     await tester.tap(find.text('Reset filter'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ShoeListTile, 'Americano'), findsOneWidget);
-    expect(find.widgetWithText(ShoeListTile, 'Matcha Latte'), findsOneWidget);
+    expect(find.widgetWithText(ShoeCard, 'Americano'), findsOneWidget);
+    expect(find.widgetWithText(ShoeCard, 'Matcha Latte'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Lifestyle'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ShoeListTile, 'Matcha Latte'), findsOneWidget);
-    expect(find.widgetWithText(ShoeListTile, 'Americano'), findsNothing);
+    expect(find.widgetWithText(ShoeCard, 'Matcha Latte'), findsOneWidget);
+    expect(find.widgetWithText(ShoeCard, 'Americano'), findsNothing);
     expect(find.text('1 sepatu'), findsOneWidget);
   });
 }

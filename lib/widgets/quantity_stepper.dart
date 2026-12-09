@@ -19,9 +19,8 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.line),
+        color: AppColors.ash,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -32,17 +31,18 @@ class QuantityStepper extends StatelessWidget {
               tooltip: 'Kurangi jumlah',
               onPressed: onDecrement,
               icon: const Icon(Icons.remove_rounded, size: 18),
-              color: AppColors.sepatu,
+              color: AppColors.ink,
             ),
           ),
           SizedBox(
-            width: 24,
+            width: 26,
             child: Text(
               '$quantity',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: AppColors.darkBrown,
-                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+                fontWeight: FontWeight.w900,
+                fontSize: 15,
               ),
             ),
           ),
@@ -52,7 +52,7 @@ class QuantityStepper extends StatelessWidget {
               tooltip: 'Tambah jumlah',
               onPressed: onIncrement,
               icon: const Icon(Icons.add_rounded, size: 18),
-              color: AppColors.sepatu,
+              color: AppColors.primary,
             ),
           ),
         ],

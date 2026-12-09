@@ -87,13 +87,19 @@ class _OrdersScreenState extends State<OrdersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pesanan saya')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text('Pesanan saya', style: TextStyle(fontWeight: FontWeight.w900)),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.sepatu,
+          color: AppColors.primary,
           onRefresh: _loadOrders,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : _errorMessage != null
               ? MessageState(
                   icon: Icons.wifi_off_rounded,
@@ -114,7 +120,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   itemCount: _orders.length + (_hasMore ? 1 : 0),
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (context, index) {
                     if (index >= _orders.length) {
                       return OutlinedButton.icon(
@@ -164,17 +170,16 @@ class _OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.paper,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
+    return Container(
+      decoration: cardDecoration(),
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(17),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.fog),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +190,7 @@ class _OrderTile extends StatelessWidget {
                     child: Text(
                       'Pesanan #${order.id}',
                       style: const TextStyle(
-                        color: AppColors.darkBrown,
+                        color: AppColors.ink,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -194,8 +199,9 @@ class _OrderTile extends StatelessWidget {
                   Text(
                     formatRupiah(order.totalPrice),
                     style: const TextStyle(
-                      color: AppColors.sepatu,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.w800,
+                      fontSize: 15,
                     ),
                   ),
                 ],
@@ -206,12 +212,12 @@ class _OrderTile extends StatelessWidget {
                   'dd MMM yyyy, HH:mm',
                   'id_ID',
                 ).format(order.createdAt),
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                style: const TextStyle(color: AppColors.slate, fontSize: 12),
               ),
-              const SizedBox(height: 13),
+              const SizedBox(height: 14),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   StatusBadge.order(order.orderStatus),
                   StatusBadge.payment(order.paymentStatus),

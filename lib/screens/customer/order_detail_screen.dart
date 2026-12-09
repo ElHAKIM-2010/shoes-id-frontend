@@ -65,7 +65,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final proofUrl = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Kirim bukti pembayaran'),
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Kirim bukti pembayaran',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -137,6 +144,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: const Text('Bukti pembayaran'),
         content: SizedBox(
           width: 320,
@@ -148,7 +159,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               children: [
                 const Icon(
                   Icons.broken_image_outlined,
-                  color: AppColors.muted,
+                  color: AppColors.slate,
                   size: 42,
                 ),
                 const SizedBox(height: 12),
@@ -172,10 +183,19 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final order = _order;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Pesanan #${widget.orderId}')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          'Pesanan #${widget.orderId}',
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : _errorMessage != null
             ? MessageState(
                 icon: Icons.wifi_off_rounded,
@@ -194,10 +214,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: AppColors.darkBrown,
-                      borderRadius: BorderRadius.circular(22),
+                      color: AppColors.ink,
+                      borderRadius: BorderRadius.circular(24),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,14 +237,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             'id_ID',
                           ).format(order.createdAt),
                           style: TextStyle(
-                            color: AppColors.cream.withValues(alpha: 0.7),
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                           ),
                         ),
                         const SizedBox(height: 18),
                         Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                          spacing: 10,
+                          runSpacing: 10,
                           children: [
                             StatusBadge.order(order.orderStatus),
                             StatusBadge.payment(order.paymentStatus),
@@ -266,7 +286,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               Text(
                                 '${item.quantity}x',
                                 style: const TextStyle(
-                                  color: AppColors.sepatu,
+                                  color: AppColors.primary,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -279,7 +299,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     Text(
                                       formatRupiah(item.price),
                                       style: const TextStyle(
-                                        color: AppColors.muted,
+                                        color: AppColors.slate,
                                         fontSize: 12,
                                       ),
                                     ),
@@ -302,7 +322,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           Text(
                             formatRupiah(order.totalPrice),
                             style: const TextStyle(
-                              color: AppColors.sepatu,
+                              color: AppColors.primary,
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
                             ),
@@ -326,6 +346,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       if (order.paymentProofUrl != null) ...[
                         const SizedBox(height: 12),
                         OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            minimumSize: const Size.fromHeight(44),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                           onPressed: () => _showProof(order.paymentProofUrl!),
                           icon: const Icon(Icons.image_outlined),
                           label: const Text('Lihat bukti pembayaran'),
@@ -348,7 +376,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         const Text(
                           'Bukti sudah dikirim dan sedang diperiksa admin.',
                           style: TextStyle(
-                            color: AppColors.mocha,
+                            color: AppColors.slate,
                             fontSize: 13,
                             height: 1.5,
                           ),
@@ -380,20 +408,17 @@ class _DetailSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.line),
-      ),
+      decoration: cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             title,
             style: const TextStyle(
-              color: AppColors.darkBrown,
-              fontSize: 16,
+              color: AppColors.ink,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
+              letterSpacing: 0.4,
             ),
           ),
           const SizedBox(height: 14),
@@ -418,7 +443,7 @@ class _InfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(label, style: const TextStyle(color: AppColors.muted)),
+            child: Text(label, style: const TextStyle(color: AppColors.slate)),
           ),
           const SizedBox(width: 12),
           Flexible(

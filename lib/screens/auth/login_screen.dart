@@ -128,7 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 const Text(
                   'Belum punya akun?',
-                  style: TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: TextStyle(color: AppColors.slate, fontSize: 13),
                 ),
                 PressableScale(
                   enabled: !auth.isBusy,
@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
               'Satu halaman buat customer & admin',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.muted,
+                color: AppColors.slate,
                 fontSize: 11,
                 height: 1.4,
               ),
@@ -386,7 +386,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               'Daftar = setuju data kamu disimpan di server kita ya',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.muted,
+                color: AppColors.slate,
                 fontSize: 11,
                 height: 1.45,
               ),

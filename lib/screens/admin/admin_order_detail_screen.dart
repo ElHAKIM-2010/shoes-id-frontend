@@ -58,8 +58,15 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Text(
+          title,
+          style: headlineStyle(size: 17),
+        ),
+        content: Text(message, style: const TextStyle(color: AppColors.slate)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -90,7 +97,10 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
       await _orderService.updateOrderStatus(order.id, status);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Status diubah menjadi ${status.label}')),
+        SnackBar(
+          content: Text('Status diubah menjadi ${status.label}'),
+          backgroundColor: AppColors.primary,
+        ),
       );
       await _loadOrder();
     } on ApiException catch (error) {
@@ -128,6 +138,7 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                 ? 'Pembayaran disetujui'
                 : 'Pembayaran ditolak',
           ),
+          backgroundColor: AppColors.primary,
         ),
       );
       await _loadOrder();
@@ -145,6 +156,10 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: const Text('Bukti pembayaran'),
         content: SizedBox(
           width: 320,
@@ -156,7 +171,7 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
               children: [
                 const Icon(
                   Icons.broken_image_outlined,
-                  color: AppColors.muted,
+                  color: AppColors.slate,
                   size: 42,
                 ),
                 const SizedBox(height: 12),
@@ -177,7 +192,10 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.danger),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.danger,
+      ),
     );
   }
 
@@ -186,10 +204,19 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
     final order = _order;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Pesanan #${widget.orderId}')),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          'Pesanan #${widget.orderId}',
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+        leading: const BackButton(color: AppColors.ink),
+      ),
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : _errorMessage != null
             ? MessageState(
                 icon: Icons.wifi_off_rounded,
@@ -208,10 +235,10 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: AppColors.darkBrown,
-                      borderRadius: BorderRadius.circular(22),
+                      color: AppColors.ink,
+                      borderRadius: BorderRadius.circular(24),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,19 +255,20 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                         Text(
                           '${order.customerLabel}, ${order.orderType.label}',
                           style: TextStyle(
-                            color: AppColors.cream.withValues(alpha: 0.7),
+                            color: Colors.white.withValues(alpha: 0.8),
                           ),
                         ),
-                        if (order.customerEmail?.trim().isNotEmpty ?? false) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            order.customerEmail!.trim(),
-                            style: TextStyle(
-                              color: AppColors.cream.withValues(alpha: 0.6),
-                              fontSize: 12,
+                        if (order.customerEmail?.trim().isNotEmpty ?? false)
+                          ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              order.customerEmail!.trim(),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.6),
+                                fontSize: 12,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
                         const SizedBox(height: 6),
                         Text(
                           DateFormat(
@@ -248,14 +276,14 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                             'id_ID',
                           ).format(order.createdAt),
                           style: TextStyle(
-                            color: AppColors.cream.withValues(alpha: 0.7),
+                            color: Colors.white.withValues(alpha: 0.8),
                             fontSize: 12,
                           ),
                         ),
                         const SizedBox(height: 16),
                         Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                          spacing: 10,
+                          runSpacing: 10,
                           children: [
                             StatusBadge.order(order.orderStatus),
                             StatusBadge.payment(order.paymentStatus),
@@ -310,14 +338,14 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                                           PaymentStatus.paid,
                                 ),
                               ])
-                                DropdownMenuItem(
-                                  value: status,
-                                  child: Text(
-                                    status == order.orderStatus
-                                        ? '${status.label} (sekarang)'
-                                        : status.label,
+                                  DropdownMenuItem(
+                                    value: status,
+                                    child: Text(
+                                      status == order.orderStatus
+                                          ? '${status.label} (sekarang)'
+                                          : status.label,
+                                    ),
                                   ),
-                                ),
                             ],
                             onChanged: _isUpdating
                                 ? null
@@ -342,7 +370,7 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                               Text(
                                 '${item.quantity}x',
                                 style: const TextStyle(
-                                  color: AppColors.sepatu,
+                                  color: AppColors.primary,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -364,7 +392,7 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                           Text(
                             formatRupiah(order.totalPrice),
                             style: const TextStyle(
-                              color: AppColors.sepatu,
+                              color: AppColors.primaryDark,
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                             ),
@@ -383,6 +411,14 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                       if (order.paymentProofUrl != null) ...[
                         const SizedBox(height: 14),
                         OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            minimumSize: const Size.fromHeight(44),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                           onPressed: () => _showProof(order.paymentProofUrl!),
                           icon: const Icon(Icons.image_outlined),
                           label: const Text('Lihat bukti'),
@@ -392,6 +428,9 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                           order.paymentStatus == PaymentStatus.unpaid) ...[
                         const SizedBox(height: 14),
                         FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                          ),
                           onPressed: _isUpdating
                               ? null
                               : () => _verifyPayment(PaymentStatus.paid),
@@ -415,6 +454,10 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                                   side: const BorderSide(
                                     color: AppColors.danger,
                                   ),
+                                  minimumSize: const Size.fromHeight(44),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                 ),
                                 onPressed: _isUpdating
                                     ? null
@@ -433,7 +476,9 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen> {
                                 ),
                                 onPressed: _isUpdating
                                     ? null
-                                    : () => _verifyPayment(PaymentStatus.paid),
+                                    : () => _verifyPayment(
+                                        PaymentStatus.paid,
+                                      ),
                                 icon: const Icon(Icons.check_rounded),
                                 label: const Text('Setujui'),
                               ),
@@ -471,10 +516,10 @@ class _DeliveryInfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 78,
+            width: 80,
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.muted),
+              style: const TextStyle(color: AppColors.slate),
             ),
           ),
           Expanded(
@@ -499,20 +544,17 @@ class _AdminSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.line),
-      ),
+      decoration: cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             title,
             style: const TextStyle(
-              color: AppColors.darkBrown,
-              fontSize: 16,
+              color: AppColors.ink,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
+              letterSpacing: 0.4,
             ),
           ),
           const SizedBox(height: 14),

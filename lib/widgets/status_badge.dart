@@ -19,11 +19,11 @@ class StatusBadge extends StatelessWidget {
     return StatusBadge(
       label: status.label,
       color: switch (status) {
-        OrderStatus.waiting => AppColors.caramel,
-        OrderStatus.processing => AppColors.sepatu,
-        OrderStatus.packed => AppColors.caramel,
+        OrderStatus.waiting => AppColors.warn,
+        OrderStatus.processing => AppColors.primary,
+        OrderStatus.packed => AppColors.warn,
         OrderStatus.ready => AppColors.success,
-        OrderStatus.delivering => AppColors.sepatu,
+        OrderStatus.delivering => AppColors.primary,
         OrderStatus.completed => AppColors.success,
         OrderStatus.cancelled => AppColors.danger,
       },
@@ -43,8 +43,8 @@ class StatusBadge extends StatelessWidget {
     return StatusBadge(
       label: status.label,
       color: switch (status) {
-        PaymentStatus.unpaid => AppColors.caramel,
-        PaymentStatus.pending => AppColors.sepatu,
+        PaymentStatus.unpaid => AppColors.warn,
+        PaymentStatus.pending => AppColors.primary,
         PaymentStatus.paid => AppColors.success,
         PaymentStatus.rejected => AppColors.danger,
       },
@@ -60,22 +60,22 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 13, color: color),
-          const SizedBox(width: 5),
+          const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
               color: color,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w800,
             ),
           ),
